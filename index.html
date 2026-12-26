@@ -25,6 +25,7 @@
       <button type="button" data-ui="en" lang="en">EN</button>
       <button type="button" data-ui="ar" lang="ar">عربي</button>
     </div>
+    <button type="button" class="menu-btn" id="menuBtn" data-i18n-aria="menuTitle" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   </header>
 
   <section id="waqt" class="waqt" aria-label="Prayer time"></section>
@@ -61,14 +62,16 @@
       <p class="hint" id="hint"></p>
     </main>
 
-    <aside class="col-side">
-      <details class="panel" open>
+    <div class="dr-back" id="drBack" hidden></div>
+    <aside class="col-side" id="drawer" aria-label="Settings" aria-hidden="true">
+      <div class="dr-head"><h2 data-i18n="menuTitle">সেটিং ও অপশন</h2><button type="button" class="dr-close" id="drClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+      <details class="panel">
         <summary><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></i><span data-i18n="recLangTitle"></span></summary>
         <div class="chips" id="recLang" role="group"></div>
         <p class="small" data-i18n="recLangNote"></p>
       </details>
 
-      <details class="panel" open>
+      <details class="panel">
         <summary><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></i><span data-i18n="targetTitle"></span></summary>
         <div class="chips" id="targets" role="group"></div>
         <label class="custom-target">

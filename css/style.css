@@ -343,3 +343,29 @@ body.wf-lock{overflow:hidden}
   .waqt-sheet{max-height:calc(100svh - var(--hdr,56px) - 190px);overflow-y:auto;overscroll-behavior:contain}
   .top{margin-bottom:0}
 }
+
+/* ---- settings drawer ---- */
+.menu-btn{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid #fff;background:#fff;color:var(--em-deep);display:grid;place-items:center;box-shadow:0 6px 14px -6px rgba(20,90,70,.4);cursor:pointer}
+.menu-btn svg{width:22px;height:22px}
+.menu-btn:focus-visible,.dr-close:focus-visible{outline:3px solid rgba(29,111,88,.45);outline-offset:2px}
+.top{gap:8px}
+.dr-back{position:fixed;inset:0;z-index:119;background:rgba(14,48,39,.38);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.dr-back[hidden]{display:none}
+.col-side{position:fixed;top:0;bottom:0;right:0;z-index:120;width:min(92vw,420px);margin:0;padding:12px 18px 32px;display:block;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(170deg,#eaf6ef,#cfe6da 60%,#e6f2e3);box-shadow:-18px 0 40px -18px rgba(14,48,39,.5);transform:translateX(105%);visibility:hidden;transition:transform .28s ease,visibility 0s .28s}
+body.dr-open .col-side{transform:none;visibility:visible;transition:transform .28s ease}
+body.dr-open{overflow:hidden}
+.col-side .panel{margin-bottom:6px}
+.col-side .panel[open]{margin-top:30px}
+.col-side .panel:not([open]){margin-bottom:14px}
+.dr-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(4px,env(safe-area-inset-top)) 0 16px}
+.dr-head h2{margin:0;font-size:1.15rem;color:var(--em-deep)}
+.dr-close{width:40px;height:40px;border-radius:50%;border:1px solid #fff;background:#fff;color:var(--em-deep);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 14px -6px rgba(20,90,70,.4)}
+.dr-close svg{width:20px;height:20px}
+.col-side .panel.plain{margin-top:10px}
+@media (min-width:880px){
+  .shell{max-width:620px}
+  .layout{display:block}
+  .col-side{margin:0}
+  .controls{margin-top:18px}
+}
+@media (prefers-reduced-motion:reduce){.col-side{transition:none}}

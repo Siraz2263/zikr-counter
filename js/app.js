@@ -4,7 +4,7 @@
   /* ---------- texts ---------- */
   var T = {
     bn: {
-      title: 'জিকির কাউন্টার', undo: '−১', listen: 'শুনে গুনুন', stop: 'শোনা বন্ধ করুন', reset: 'রিসেট', resetSure: 'আবার চাপুন',
+      title: 'জিকির কাউন্টার', menuTitle: 'সেটিং ও অপশন',  undo: '−১', listen: 'শুনে গুনুন', stop: 'শোনা বন্ধ করুন', reset: 'রিসেট', resetSure: 'আবার চাপুন',
       recLangTitle: 'যে ভাষায় বলবেন', recLangNote: 'স্বয়ংক্রিয় মোডে শোনার ভাষা নিজে বদলে বদলে চেষ্টা করে, যেটায় মেলে সেটা ধরে রাখে। চাইলে একটা ভাষা নিজে বেছে নিন। উচ্চারণ বা বানান একটু আলাদা হলেও ধরে নেওয়া হবে।',
       targetTitle: 'লক্ষ্য (প্রতি রাউন্ড)', targetOwn: 'নিজের সংখ্যা',
       optTitle: 'অপশন', optVibrate: 'প্রতি গণনায় কাঁপুনি', optSound: 'প্রতি গণনায় ছোট শব্দ', optWake: 'শোনার সময় স্ক্রিন জাগিয়ে রাখুন', optLoose: 'উচ্চারণ একটু আলাদা হলেও গুনুন (ঢিলা মিলানো)',
@@ -21,7 +21,7 @@
       hintLive: 'ভুল গুনলে −১ চাপুন। কম গুনলে বৃত্তে ট্যাপ করুন।', hintIdle: ''
     },
     en: {
-      title: 'Zikr Counter', undo: '−1', listen: 'Listen & count', stop: 'Stop listening', reset: 'Reset', resetSure: 'Tap again',
+      title: 'Zikr Counter', menuTitle: 'Settings & options',  undo: '−1', listen: 'Listen & count', stop: 'Stop listening', reset: 'Reset', resetSure: 'Tap again',
       recLangTitle: 'Language you will speak', recLangNote: 'Auto mode switches the listening language by itself and keeps the one that matches. You can also pick one yourself. Slightly different pronunciation or spelling is still accepted.',
       targetTitle: 'Target (per round)', targetOwn: 'Your own number',
       optTitle: 'Options', optVibrate: 'Vibrate on every count', optSound: 'Soft tick on every count', optWake: 'Keep the screen awake while listening', optLoose: 'Count even if pronunciation is a bit off (loose match)',
@@ -38,7 +38,7 @@
       hintLive: 'Counted too many? Tap −1. Missed one? Tap the circle.', hintIdle: ''
     },
     ar: {
-      title: 'عدّاد الذكر', undo: '−١', listen: 'استمع واعدّ', stop: 'إيقاف الاستماع', reset: 'تصفير', resetSure: 'اضغط مرة أخرى',
+      title: 'عدّاد الذكر', menuTitle: 'الإعدادات والخيارات',  undo: '−١', listen: 'استمع واعدّ', stop: 'إيقاف الاستماع', reset: 'تصفير', resetSure: 'اضغط مرة أخرى',
       recLangTitle: 'لغة النطق', recLangNote: 'الوضع التلقائي يبدّل لغة الاستماع بنفسه ويبقى على ما يطابق. يمكنك أيضًا اختيار لغة بنفسك. يُقبل اختلاف بسيط في النطق أو الكتابة.',
       targetTitle: 'الهدف (لكل جولة)', targetOwn: 'رقم خاص بك',
       optTitle: 'خيارات', optVibrate: 'اهتزاز عند كل عدّة', optSound: 'صوت خفيف عند كل عدّة', optWake: 'إبقاء الشاشة مضاءة أثناء الاستماع', optLoose: 'احتسب حتى لو كان النطق مختلفًا قليلًا (مطابقة مرنة)',
@@ -416,7 +416,7 @@
     var id = 'c' + Date.now().toString(36);
     state.custom.push({ id: id, name: name, phrase: phrase, target: 33 });
     state.sel = id; save(); this.reset(); counted = {}; render(false);
-    document.querySelector('.stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    drawerOpen(false); document.querySelector('.stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (wantListen) restartRec();
   });
   $('delCustom').addEventListener('click', function () {
@@ -428,10 +428,17 @@
   });
 
   /* ---------- start ---------- */
-  /* on wide screens show every panel open */
-  if (window.matchMedia && window.matchMedia('(min-width:880px)').matches) {
-    document.querySelectorAll('details.panel').forEach(function (d) { d.open = true; });
+  /* settings drawer (three-line button in the header) */
+  var drawer = $('drawer'), drBack = $('drBack'), menuBtn = $('menuBtn');
+  function drawerOpen(open) {
+    document.body.classList.toggle('dr-open', open);
+    drBack.hidden = !open; drawer.setAttribute('aria-hidden', String(!open)); menuBtn.setAttribute('aria-expanded', String(open));
+    if (open) $('drClose').focus(); else menuBtn.focus();
   }
+  menuBtn.addEventListener('click', function () { drawerOpen(!document.body.classList.contains('dr-open')); });
+  $('drClose').addEventListener('click', function () { drawerOpen(false); });
+  drBack.addEventListener('click', function () { drawerOpen(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('dr-open')) drawerOpen(false); });
   if (!SR) { $('mic').classList.add('unsupported'); }
   renderStaticText(); render(false);
   if (!SR) setStatus('noSupport');
