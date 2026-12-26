@@ -100,8 +100,8 @@
     '</div>' +
     '<div class="waqt-sheet" id="waqtSheet" hidden>' +
       '<h2 id="wsTitle"></h2>' +
-      '<label class="wf"><span id="wsMadhab"></span><select id="wMadhab"></select></label>' +
-      '<label class="wf"><span id="wsDistrict"></span><select id="wDistrict"></select></label>' +
+      '<div class="wf"><span id="wsMadhab"></span><div class="wseg" id="wMadhab" role="group"><button type="button" data-v="hanafi"></button><button type="button" data-v="shafi"></button></div></div>' +
+      '<div class="wf"><span id="wsDistrict"></span><button type="button" class="wpickbtn" id="wDistrict" aria-haspopup="dialog"><b id="wDistrictV"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
       '<button type="button" class="wgps" id="wGps"></button><p class="wmsg" id="wMsg" role="status"></p>' +
             '<p class="wnote" id="wNote"></p>' +
     '</div>';
@@ -117,16 +117,35 @@
   var $ = function (id) { return document.getElementById(id); };
   var gearBtn = $('waqtGear'), sheet = $('waqtSheet'), busyGps = false;
 
-  function fillSelects() {
-    var m = $('wMadhab'); m.innerHTML = '<option value="hanafi">' + tx('hanafi') + '</option><option value="shafi">' + tx('shafi') + '</option>'; m.value = S.madhab;
-    var s = $('wDistrict'), html = '';
-    if (S.mode === 'gps') html += '<option value="__gps">' + tx('myLoc') + '</option>';
+  var DCOL = { dhaka: '#dcefe3', khulna: '#fbefc4', barishal: '#d6ebf7', chattogram: '#f9dcdc', sylhet: '#e5dcf4', rajshahi: '#fde2c6', rangpur: '#d3efec', mymensingh: '#ecf1c6' };
+  var pick = document.createElement('div');
+  pick.className = 'wpick'; pick.id = 'wPick'; pick.hidden = true; pick.setAttribute('role', 'dialog'); pick.setAttribute('aria-modal', 'true');
+  document.body.appendChild(pick);
+  function dname(d) { return ui() === 'en' ? d[2] : d[1]; }
+  function renderPick() {
+    var html = '<div class="wpick-in"><div class="wpick-head"><h2>' + tx('district') + '</h2><button type="button" class="wf-close wpick-x" id="wPickX" aria-label="' + tx('close') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>';
     Object.keys(DIV).forEach(function (dk) {
-      html += '<optgroup label="' + DIV[dk][ui() === 'en' ? 1 : 0] + '">';
-      D.forEach(function (d) { if (d[3] === dk) html += '<option value="' + d[0] + '">' + (ui() === 'en' ? d[2] : d[1]) + '</option>'; });
-      html += '</optgroup>';
+      html += '<section class="wdiv" style="--dc:' + DCOL[dk] + '"><h3>' + DIV[dk][ui() === 'en' ? 1 : 0] + '</h3><div class="wchips">';
+      D.forEach(function (d) {
+        if (d[3] === dk) html += '<button type="button" class="wchip' + (S.mode !== 'gps' && S.district === d[0] ? ' on' : '') + '" data-d="' + d[0] + '">' + dname(d) + '</button>';
+      });
+      html += '</div></section>';
     });
-    s.innerHTML = html; s.value = S.mode === 'gps' ? '__gps' : S.district;
+    pick.innerHTML = html + '</div>';
+  }
+  function openPick() { renderPick(); pick.hidden = false; document.body.classList.add('wf-lock'); var on = pick.querySelector('.wchip.on'); if (on) on.scrollIntoView({ block: 'center' }); }
+  function closePick() { pick.hidden = true; if (full.hidden) document.body.classList.remove('wf-lock'); $('wDistrict').focus(); }
+  pick.addEventListener('click', function (e) {
+    if (e.target.closest('#wPickX')) { closePick(); return; }
+    var c = e.target.closest('.wchip'); if (!c) return;
+    S.mode = 'district'; S.district = c.dataset.d; save(); lastKey = ''; $('wMsg').textContent = ''; fillSelects(); tick(); closePick();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pick.hidden) closePick(); });
+  function fillSelects() {
+    var m = $('wMadhab').children;
+    m[0].textContent = tx('hanafi'); m[1].textContent = tx('shafi');
+    for (var i = 0; i < m.length; i++) m[i].setAttribute('aria-pressed', String(m[i].dataset.v === S.madhab));
+    $('wDistrictV').textContent = S.mode === 'gps' ? tx('myLoc') : dname(distObj());
   }
   function texts() {
     $('wsTitle').textContent = tx('settings'); $('wsMadhab').textContent = tx('madhab'); $('wsDistrict').textContent = tx('district');
@@ -187,11 +206,11 @@
     var open = sheet.hidden; sheet.hidden = !open; gearBtn.setAttribute('aria-expanded', String(open));
     if (open) texts();
   });
-  $('wMadhab').addEventListener('change', function () { S.madhab = this.value; save(); lastKey = ''; tick(); });
-  $('wDistrict').addEventListener('change', function () {
-    if (this.value === '__gps') return;
-    S.mode = 'district'; S.district = this.value; save(); lastKey = ''; fillSelects(); $('wMsg').textContent = ''; tick();
+  $('wMadhab').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    S.madhab = b.dataset.v; save(); lastKey = ''; fillSelects(); tick();
   });
+  $('wDistrict').addEventListener('click', openPick);
   $('wGps').addEventListener('click', function () {
     if (busyGps) return;
     if (!navigator.geolocation) { $('wMsg').textContent = tx('gpsNo'); return; }
