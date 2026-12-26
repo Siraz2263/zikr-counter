@@ -79,7 +79,8 @@
       means: { bn: 'আল্লাহ ছাড়া কোনো ইলাহ নেই', en: 'There is no god but Allah', ar: 'لا معبود بحق إلا الله' },
       phrases: ['لا إله إلا الله', 'লা ইলাহা ইল্লাল্লাহ', 'La ilaha illallah'] },
     { id: 'durood', ar: 'اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ', target: 100,
-      names: { bn: 'দরুদ', en: 'Durood', ar: 'الصلاة على النبي' },
+      names: { bn: 'আল্লাহুম্মা সাল্লি আলা মুহাম্মাদ', en: 'Allahumma salli ala Muhammad', ar: 'الصلاة على النبي' },
+      tabs: { bn: 'দরুদ', en: 'Durood', ar: 'الصلاة على النبي' },
       means: { bn: 'হে আল্লাহ, মুহাম্মাদ ﷺ-এর উপর রহমত বর্ষণ করুন', en: 'O Allah, send blessings upon Muhammad ﷺ', ar: 'اللهم صل على محمد' },
       phrases: ['اللهم صل على محمد', 'আল্লাহুম্মা সাল্লি আলা মুহাম্মাদ', 'Allahumma salli ala Muhammad'] },
     { id: 'salawat', ar: 'صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ', target: 100,
@@ -182,7 +183,7 @@
     if (box.children.length !== list.length || box.dataset.ui !== state.ui) { box.innerHTML = html; box.dataset.ui = state.ui; }
     var btns = box.children;
     for (var i = 0; i < list.length; i++) {
-      var d2 = list[i], n2 = d2.custom ? d2.names.en : (d2.names[state.ui] || d2.names.en), c2 = countOf(d2);
+      var d2 = list[i], n2 = d2.custom ? d2.names.en : ((d2.tabs && d2.tabs[state.ui]) || d2.names[state.ui] || d2.names.en), c2 = countOf(d2);
       btns[i].dataset.id = d2.id;
       btns[i].textContent = n2;
       if (c2 > 0) { var s = document.createElement('small'); s.textContent = fmt(c2); btns[i].appendChild(s); }

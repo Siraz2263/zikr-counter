@@ -336,3 +336,10 @@ body.wf-lock{overflow:hidden}
   .panel[open]{margin-top:28px}
 }
 @media (max-width:879px) and (max-height:700px){.ring-wrap{width:min(60vw,25svh,260px)}}
+
+/* phones: the prayer-time banner stays fixed under the header */
+@media (max-width:879px){
+  .waqt{position:sticky;top:calc(var(--hdr,56px) - 1px);z-index:58;margin:0 -16px 6px;padding:6px 16px 6px;background:#e4f1e9;box-shadow:0 8px 14px -10px rgba(20,70,56,.3)}
+  .waqt-sheet{max-height:calc(100svh - var(--hdr,56px) - 190px);overflow-y:auto;overscroll-behavior:contain}
+  .top{margin-bottom:0}
+}

@@ -203,6 +203,10 @@
   });
   new MutationObserver(function () { lastKey = ''; texts(); tick(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
+  /* tell the CSS how tall the fixed header is, so the banner can sit right under it */
+  function setHdr() { var h = document.querySelector('header.top'); if (h) document.documentElement.style.setProperty('--hdr', h.offsetHeight + 'px'); }
+  setHdr(); window.addEventListener('resize', setHdr); window.addEventListener('load', setHdr);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(setHdr);
   texts(); tick(); setInterval(tick, 1000);
   window.__waqt = { S: S, tick: tick };
 })();
