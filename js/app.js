@@ -7,7 +7,7 @@
       title: 'জিকির কাউন্টার', undo: '−১', listen: 'শুনে গুনুন', stop: 'শোনা বন্ধ করুন', reset: 'রিসেট', resetSure: 'আবার চাপুন',
       recLangTitle: 'যে ভাষায় বলবেন', recLangNote: 'স্বয়ংক্রিয় মোডে শোনার ভাষা নিজে বদলে বদলে চেষ্টা করে, যেটায় মেলে সেটা ধরে রাখে। চাইলে একটা ভাষা নিজে বেছে নিন। উচ্চারণ বা বানান একটু আলাদা হলেও ধরে নেওয়া হবে।',
       targetTitle: 'লক্ষ্য (প্রতি রাউন্ড)', targetOwn: 'নিজের সংখ্যা',
-      optTitle: 'অপশন', optVibrate: 'প্রতি গণনায় কাঁপুনি', optSound: 'প্রতি গণনায় ছোট শব্দ', optWake: 'শোনার সময় স্ক্রিন জাগিয়ে রাখুন',
+      optTitle: 'অপশন', optVibrate: 'প্রতি গণনায় কাঁপুনি', optSound: 'প্রতি গণনায় ছোট শব্দ', optWake: 'শোনার সময় স্ক্রিন জাগিয়ে রাখুন', optLoose: 'উচ্চারণ একটু আলাদা হলেও গুনুন (ঢিলা মিলানো)',
       addTitle: 'নিজের জিকির যোগ করুন', addName: 'নাম', addPhrase: 'যা বলবেন (আরবি, বাংলা বা ইংরেজি অক্ষরে)', addBtn: 'যোগ করুন', delCustom: 'এই জিকির মুছুন',
       resetAll: 'সব জিকির রিসেট করুন',
       saveNote: 'আপনার সংখ্যা এই ব্রাউজারেই সেভ থাকে। রিসেট না করা পর্যন্ত বা ব্রাউজারের ডেটা মুছে না ফেলা পর্যন্ত থেকে যাবে। সার্ভারে কিছুই পাঠানো বা সেভ হয় না।',
@@ -24,7 +24,7 @@
       title: 'Zikr Counter', undo: '−1', listen: 'Listen & count', stop: 'Stop listening', reset: 'Reset', resetSure: 'Tap again',
       recLangTitle: 'Language you will speak', recLangNote: 'Auto mode switches the listening language by itself and keeps the one that matches. You can also pick one yourself. Slightly different pronunciation or spelling is still accepted.',
       targetTitle: 'Target (per round)', targetOwn: 'Your own number',
-      optTitle: 'Options', optVibrate: 'Vibrate on every count', optSound: 'Soft tick on every count', optWake: 'Keep the screen awake while listening',
+      optTitle: 'Options', optVibrate: 'Vibrate on every count', optSound: 'Soft tick on every count', optWake: 'Keep the screen awake while listening', optLoose: 'Count even if pronunciation is a bit off (loose match)',
       addTitle: 'Add your own dhikr', addName: 'Name', addPhrase: 'What you say (Arabic, Bengali or English letters)', addBtn: 'Add', delCustom: 'Delete this dhikr',
       resetAll: 'Reset all dhikr',
       saveNote: 'Your counts are saved in this browser. They stay until you reset them or clear the browser data. Nothing is saved on a server.',
@@ -41,7 +41,7 @@
       title: 'عدّاد الذكر', undo: '−١', listen: 'استمع واعدّ', stop: 'إيقاف الاستماع', reset: 'تصفير', resetSure: 'اضغط مرة أخرى',
       recLangTitle: 'لغة النطق', recLangNote: 'الوضع التلقائي يبدّل لغة الاستماع بنفسه ويبقى على ما يطابق. يمكنك أيضًا اختيار لغة بنفسك. يُقبل اختلاف بسيط في النطق أو الكتابة.',
       targetTitle: 'الهدف (لكل جولة)', targetOwn: 'رقم خاص بك',
-      optTitle: 'خيارات', optVibrate: 'اهتزاز عند كل عدّة', optSound: 'صوت خفيف عند كل عدّة', optWake: 'إبقاء الشاشة مضاءة أثناء الاستماع',
+      optTitle: 'خيارات', optVibrate: 'اهتزاز عند كل عدّة', optSound: 'صوت خفيف عند كل عدّة', optWake: 'إبقاء الشاشة مضاءة أثناء الاستماع', optLoose: 'احتسب حتى لو كان النطق مختلفًا قليلًا (مطابقة مرنة)',
       addTitle: 'أضف ذكرك الخاص', addName: 'الاسم', addPhrase: 'ما ستقوله (بحروف عربية أو بنغالية أو إنجليزية)', addBtn: 'إضافة', delCustom: 'حذف هذا الذكر',
       resetAll: 'تصفير كل الأذكار',
       saveNote: 'تُحفظ أعدادك في هذا المتصفح، وتبقى حتى تصفّرها أو تمسح بيانات المتصفح. لا يُحفظ شيء على خادم.',
@@ -93,7 +93,7 @@
 
   /* ---------- storage ---------- */
   var KEY = 'zikr.v1';
-  var state = { counts: {}, targets: {}, sel: 'istighfar', recLang: 'auto', ui: 'bn', autoIdx: 0, custom: [], vibrate: true, sound: false, wake: true };
+  var state = { counts: {}, targets: {}, sel: 'istighfar', recLang: 'auto', ui: 'bn', autoIdx: 0, custom: [], vibrate: true, sound: false, wake: true, loose: true };
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (saved && typeof saved === 'object') for (var k in saved) if (k in state) state[k] = saved[k];
@@ -254,7 +254,7 @@
 
   function effectiveLang() { return state.recLang === 'auto' ? AUTO_ORDER[(state.autoIdx || 0) % AUTO_ORDER.length] : state.recLang; }
   function langName(code) { for (var i = 0; i < REC_LANGS.length; i++) if (REC_LANGS[i][0] === code) return REC_LANGS[i][1]; return code; }
-  var noMatchFinals = 0;
+  var noMatchFinals = 0, goodLang = null, startedAt = 0;
   function rotateLang() {
     state.autoIdx = ((state.autoIdx || 0) + 1) % AUTO_ORDER.length; save();
     noMatchFinals = 0; restartRec();
@@ -281,7 +281,7 @@
     for (var i = e.resultIndex; i < e.results.length; i++) {
       var res = e.results[i], best = 0;
       for (var j = 0; j < res.length; j++) {
-        var c = window.ZikrMatcher.count(res[j].transcript, d.phrases);
+        var c = window.ZikrMatcher.count(res[j].transcript, d.phrases, state.loose);
         if (c > best) best = c;
       }
       var prev = counted[i] || 0, delta = 0;
@@ -293,9 +293,9 @@
         if (best > 0) noMatchFinals = 0; else noMatchFinals++;
       }
     }
-    if (total) { noMatchFinals = 0; change(total); }
+    if (total) { noMatchFinals = 0; goodLang = effectiveLang(); change(total); }
     /* Auto mode: speech was heard twice but nothing matched, so try the next language */
-    if (state.recLang === 'auto' && noMatchFinals >= 2) rotateLang();
+    if (state.recLang === 'auto' && noMatchFinals >= (goodLang === effectiveLang() ? 6 : 2)) rotateLang();
   }
   function makeRec() {
     var r = new SR();
@@ -314,7 +314,7 @@
       var now = Date.now();
       restarts = restarts.filter(function (x) { return now - x < 12000; });
       restarts.push(now);
-      if (restarts.length > 8) { stopListening('flaky'); return; }
+      if (restarts.length > 12) { stopListening('flaky'); return; }
       clearTimeout(restartTimer);
       restartTimer = setTimeout(function () { if (wantListen) begin(); }, restarts.length > 3 ? 900 : 250);
     };
@@ -322,8 +322,8 @@
   }
   function begin() {
     if (running) return;
-    try { rec = makeRec(); setStatus(statusKind === 'netError' ? 'netError' : 'starting'); rec.start(); }
-    catch (e) { /* start() while already started */ }
+    try { rec = makeRec(); startedAt = Date.now(); setStatus(statusKind === 'netError' ? 'netError' : 'starting'); rec.start(); }
+    catch (e) { startedAt = 0; /* start() failed; the watchdog below tries again */ }
   }
   function startListening() {
     if (!SR) { setStatus('noSupport'); return; }
@@ -340,6 +340,13 @@
     running = false; counted = {};
     setTimeout(function () { if (wantListen) begin(); }, 200);
   }
+  /* watchdog: if listening is wanted but the recogniser is not running (a restart failed silently), start it again */
+  setInterval(function () {
+    if (!wantListen || running || !SR) return;
+    if (Date.now() - startedAt < 4000) return;
+    if (rec) { try { rec.onend = null; rec.abort(); } catch (e) { /* ignore */ } }
+    begin();
+  }, 1500);
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && wantListen) { holdWake(); if (!running) begin(); }
   });
@@ -393,7 +400,7 @@
     var b = ev.target.closest('button'); if (!b) return;
     state.ui = b.dataset.ui; save(); $('tabs').dataset.ui = ''; renderStaticText(); render(false);
   });
-  [['optVibrate', 'vibrate'], ['optSound', 'sound'], ['optWake', 'wake']].forEach(function (p) {
+  [['optVibrate', 'vibrate'], ['optSound', 'sound'], ['optWake', 'wake'], ['optLoose', 'loose']].forEach(function (p) {
     var el = $(p[0]); el.checked = !!state[p[1]];
     el.addEventListener('change', function () {
       state[p[1]] = el.checked; save();

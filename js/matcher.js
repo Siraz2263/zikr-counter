@@ -82,11 +82,19 @@
   }
 
   /* how many small differences we accept for a pattern of this length */
-  function tolerance(len) {
-    if (len <= 5) return 1;
+  function tolerance(len, lenient) {
+    if (lenient === 2) return len <= 6 ? 1 : len <= 11 ? 2 : 3;   /* loose */
+    if (lenient) return len <= 9 ? 1 : len <= 13 ? 2 : 3;         /* sounds folded, same tolerance */
     if (len <= 9) return 1;
     if (len <= 13) return 2;
     return 3;
+  }
+  /* lenient pass: sounds that are easy to mix up are treated as one (t/d, k/g, s/j, b/p/f, n/m) */
+  var FOLD = { d: 't', g: 'k', j: 's', p: 'b', f: 'b', m: 'n' };
+  function fold(s) {
+    var o = '';
+    for (var i = 0; i < s.length; i++) o += FOLD[s.charAt(i)] || s.charAt(i);
+    return o;
   }
 
   /*
@@ -95,10 +103,11 @@
    * phrase length; the cut that gives the most good pieces wins (and, on a tie,
    * the one with the fewest small mistakes). Noise between phrases is skipped.
    */
-  function countSkeleton(text, pattern) {
+  function countSkeleton(text, pattern, lenient) {
+    if (lenient) { text = fold(text); pattern = fold(pattern); }
     var n = pattern.length;
     if (n < 3 || !text) return 0;
-    var tol = tolerance(n), m = text.length, i, L;
+    var tol = tolerance(n, lenient), m = text.length, i, L;
     var cnt = [], cost = [];
     for (i = 0; i <= m; i++) { cnt[i] = -1; cost[i] = 0; }
     cnt[0] = 0;
@@ -108,7 +117,8 @@
     for (i = 0; i < m; i++) {
       if (cnt[i] < 0) continue;
       relax(i + 1, cnt[i], cost[i]);                       /* skip one letter of noise */
-      for (L = Math.max(2, n - tol); L <= n + tol && i + L <= m; L++) {
+      var win = lenient === 2 ? 1 : tol;
+      for (L = Math.max(2, n - win); L <= n + win && i + L <= m; L++) {
         var d = editDistance(pattern, text.substr(i, L), tol);
         if (d <= tol) relax(i + L, cnt[i] + 1, cost[i] + d);
       }
@@ -117,13 +127,13 @@
   }
 
   /* count a phrase (any script) in a transcript (any script) */
-  function count(transcript, phrases) {
+  function count(transcript, phrases, loose) {
     var s = skeleton(transcript);
     var list = Array.isArray(phrases) ? phrases : [phrases];
     var best = 0;
     for (var k = 0; k < list.length; k++) {
       var p = skeleton(list[k]);
-      var c = countSkeleton(s, p);
+      var c = Math.max(countSkeleton(s, p), countSkeleton(s, p, loose ? 2 : 1));
       if (c > best) best = c;
     }
     return best;
