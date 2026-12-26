@@ -81,7 +81,11 @@
     { id: 'durood', ar: 'اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ', target: 100,
       names: { bn: 'দরুদ', en: 'Durood', ar: 'الصلاة على النبي' },
       means: { bn: 'হে আল্লাহ, মুহাম্মাদ ﷺ-এর উপর রহমত বর্ষণ করুন', en: 'O Allah, send blessings upon Muhammad ﷺ', ar: 'اللهم صل على محمد' },
-      phrases: ['اللهم صل على محمد', 'আল্লাহুম্মা সাল্লি আলা মুহাম্মাদ', 'Allahumma salli ala Muhammad'] }
+      phrases: ['اللهم صل على محمد', 'আল্লাহুম্মা সাল্লি আলা মুহাম্মাদ', 'Allahumma salli ala Muhammad'] },
+    { id: 'salawat', ar: 'صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ', target: 100,
+      names: { bn: 'সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম', en: 'Sallallahu alaihi wasallam', ar: 'صلى الله عليه وسلم' },
+      means: { bn: 'আল্লাহ তাঁর উপর রহমত ও শান্তি বর্ষণ করুন', en: 'May Allah send blessings and peace upon him ﷺ', ar: 'صلاة الله وسلامه عليه' },
+      phrases: ['صلى الله عليه وسلم', 'সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম', 'Sallallahu alaihi wasallam'] }
   ];
   var REC_LANGS = [['ar-SA', 'العربية'], ['bn-BD', 'বাংলা'], ['en-US', 'English'], ['ur-PK', 'اردو'], ['hi-IN', 'हिन्दी']];
   var AUTO_ORDER = ['ar-SA', 'bn-BD', 'en-US', 'ur-PK', 'hi-IN'];
@@ -121,6 +125,14 @@
     var svg = $('ring'); svg.innerHTML = ''; ringEls = []; ringN = n;
     var r = n > 66 ? 3.3 : n > 40 ? 4.4 : n > 20 ? 5.6 : 7;
     var NS = 'http://www.w3.org/2000/svg';
+    var defs = document.createElementNS(NS, 'defs');
+    defs.innerHTML = '<radialGradient id="goldbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff0b8"/><stop offset=".45" stop-color="#e8bb52"/><stop offset="1" stop-color="#b9821f"/></radialGradient>';
+    svg.appendChild(defs);
+    [['band', 130], ['lip-out', 138.5], ['lip-in', 121.5]].forEach(function (g) {
+      var gc = document.createElementNS(NS, 'circle');
+      gc.setAttribute('cx', 150); gc.setAttribute('cy', 150); gc.setAttribute('r', g[1]); gc.setAttribute('class', 'groove ' + g[0]);
+      svg.appendChild(gc);
+    });
     for (var i = 0; i < n; i++) {
       var a = (-90 + i * 360 / n) * Math.PI / 180;
       var c = document.createElementNS(NS, 'circle');
@@ -148,7 +160,7 @@
     arEl.textContent = d.ar;
     var arabicLine = !d.custom || hasArabicScript(d.ar);
     arEl.setAttribute('dir', arabicLine ? 'rtl' : 'ltr'); arEl.setAttribute('lang', arabicLine ? 'ar' : state.ui);
-    $('dhikrName').textContent = d.custom ? '' : (d.names[state.ui] || d.names.en);
+    $('dhikrName').textContent = d.custom ? d.names.en : (d.names[state.ui] || d.names.en);
     $('dhikrMean').textContent = d.means[state.ui] || '';
     $('num').textContent = fmt(count);
     var rounds = Math.floor(count / target), inRound = count % target;
@@ -408,6 +420,10 @@
   });
 
   /* ---------- start ---------- */
+  /* on wide screens show every panel open */
+  if (window.matchMedia && window.matchMedia('(min-width:880px)').matches) {
+    document.querySelectorAll('details.panel').forEach(function (d) { d.open = true; });
+  }
   if (!SR) { $('mic').classList.add('unsupported'); }
   renderStaticText(); render(false);
   if (!SR) setStatus('noSupport');

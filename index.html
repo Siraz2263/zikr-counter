@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zikr Counter – জিকির কাউন্টার</title>
 <meta name="description" content="Say your dhikr aloud and let the page count it for you. Free, private, saved in your browser.">
-<meta name="theme-color" content="#0a1a17">
+<meta name="theme-color" content="#d7e9de">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -14,6 +14,8 @@
 </head>
 <body>
 <div class="shell">
+
+  <section id="waqt" class="waqt" aria-label="Prayer time"></section>
 
   <header class="top">
     <div class="brand">
@@ -29,80 +31,85 @@
 
   <nav class="tabs" id="tabs" aria-label="Dhikr"></nav>
 
-  <main>
-    <section class="stage" aria-live="polite">
-      <p class="ar" id="dhikrAr" lang="ar" dir="rtl"></p>
-      <p class="name" id="dhikrName"></p>
-      <p class="mean" id="dhikrMean"></p>
+  <div class="layout">
+    <main class="col-main">
+      <section class="stage card" aria-live="polite">
+        <div class="pill-head"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 6.1L21 12l-6.8 2.9L12 21l-2.2-6.1L3 12l6.8-2.9z"/></svg></i><span id="dhikrName"></span></div>
+        <p class="ar" id="dhikrAr" lang="ar" dir="rtl"></p>
+        <p class="mean" id="dhikrMean"></p>
 
-      <div class="ring-wrap">
-        <svg class="ring" id="ring" viewBox="0 0 300 300" aria-hidden="true"></svg>
-        <button type="button" class="tap" id="tap" data-i18n-aria="tapAria">
-          <span class="num" id="num">0</span>
-          <span class="of" id="of"></span>
+        <div class="ring-wrap">
+          <svg class="ring" id="ring" viewBox="0 0 300 300" aria-hidden="true"></svg>
+          <button type="button" class="tap" id="tap" data-i18n-aria="tapAria">
+            <span class="num" id="num">0</span>
+            <span class="of" id="of"></span>
+          </button>
+        </div>
+
+        <p class="status" id="status" role="status"></p>
+        <p class="heard" id="heard" aria-live="off"></p>
+      </section>
+
+      <section class="controls" aria-label="Controls">
+        <button type="button" class="ghost" id="undo" data-i18n="undo">−১</button>
+        <button type="button" class="mic" id="mic" aria-pressed="false">
+          <span class="mic-icon" aria-hidden="true"></span>
+          <span id="micText" data-i18n="listen">শুনে গুনুন</span>
         </button>
-      </div>
+        <button type="button" class="ghost danger" id="reset" data-i18n="reset">রিসেট</button>
+      </section>
+      <p class="hint" id="hint"></p>
+    </main>
 
-      <p class="status" id="status" role="status"></p>
-      <p class="heard" id="heard" aria-live="off"></p>
-    </section>
+    <aside class="col-side">
+      <details class="panel" open>
+        <summary><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></i><span data-i18n="recLangTitle"></span></summary>
+        <div class="chips" id="recLang" role="group"></div>
+        <p class="small" data-i18n="recLangNote"></p>
+      </details>
 
-    <section class="controls" aria-label="Controls">
-      <button type="button" class="ghost" id="undo" data-i18n="undo">−১</button>
-      <button type="button" class="mic" id="mic" aria-pressed="false">
-        <span class="mic-icon" aria-hidden="true"></span>
-        <span id="micText" data-i18n="listen">শুনে গুনুন</span>
-      </button>
-      <button type="button" class="ghost danger" id="reset" data-i18n="reset">রিসেট</button>
-    </section>
+      <details class="panel" open>
+        <summary><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></i><span data-i18n="targetTitle"></span></summary>
+        <div class="chips" id="targets" role="group"></div>
+        <label class="custom-target">
+          <span data-i18n="targetOwn">নিজের সংখ্যা</span>
+          <input type="number" inputmode="numeric" min="1" max="100000" id="targetInput">
+        </label>
+      </details>
 
-    <p class="hint" id="hint"></p>
+      <details class="panel">
+        <summary><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></i><span data-i18n="optTitle"></span></summary>
+        <label class="switch"><input type="checkbox" id="optVibrate"><span data-i18n="optVibrate">প্রতি গণনায় কাঁপুনি</span></label>
+        <label class="switch"><input type="checkbox" id="optSound"><span data-i18n="optSound">প্রতি গণনায় ছোট শব্দ</span></label>
+        <label class="switch"><input type="checkbox" id="optWake"><span data-i18n="optWake">শোনার সময় স্ক্রিন জাগিয়ে রাখুন</span></label>
+      </details>
 
-    <section class="panel">
-      <h2 data-i18n="recLangTitle">যে ভাষায় বলবেন</h2>
-      <div class="chips" id="recLang" role="group"></div>
-      <p class="small" data-i18n="recLangNote">যে ভাষায় জিকির বলবেন সেটা বেছে নিন। উচ্চারণ বা বানান একটু আলাদা হলেও ধরে নেওয়া হবে।</p>
-    </section>
+      <details class="panel">
+        <summary><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></i><span data-i18n="addTitle"></span></summary>
+        <form id="addForm" autocomplete="off">
+          <label class="field"><span data-i18n="addName">নাম</span>
+            <input type="text" id="addName" maxlength="40" required></label>
+          <label class="field"><span data-i18n="addPhrase">যা বলবেন</span>
+            <input type="text" id="addPhrase" maxlength="80" required></label>
+          <button type="submit" class="solid" data-i18n="addBtn">যোগ করুন</button>
+        </form>
+        <button type="button" class="ghost danger wide" id="delCustom" hidden data-i18n="delCustom">এই জিকির মুছুন</button>
+      </details>
 
-    <section class="panel">
-      <h2 data-i18n="targetTitle">লক্ষ্য (প্রতি রাউন্ড)</h2>
-      <div class="chips" id="targets" role="group"></div>
-      <label class="custom-target">
-        <span data-i18n="targetOwn">নিজের সংখ্যা</span>
-        <input type="number" inputmode="numeric" min="1" max="100000" id="targetInput">
-      </label>
-    </section>
-
-    <section class="panel">
-      <h2 data-i18n="optTitle">অপশন</h2>
-      <label class="switch"><input type="checkbox" id="optVibrate"><span data-i18n="optVibrate">প্রতি গণনায় কাঁপুনি</span></label>
-      <label class="switch"><input type="checkbox" id="optSound"><span data-i18n="optSound">প্রতি গণনায় ছোট শব্দ</span></label>
-      <label class="switch"><input type="checkbox" id="optWake"><span data-i18n="optWake">শোনার সময় স্ক্রিন জাগিয়ে রাখুন</span></label>
-    </section>
-
-    <section class="panel">
-      <h2 data-i18n="addTitle">নিজের জিকির যোগ করুন</h2>
-      <form id="addForm" autocomplete="off">
-        <label class="field"><span data-i18n="addName">নাম</span>
-          <input type="text" id="addName" maxlength="40" required></label>
-        <label class="field"><span data-i18n="addPhrase">যা বলবেন (আরবি, বাংলা বা ইংরেজি অক্ষরে)</span>
-          <input type="text" id="addPhrase" maxlength="80" required></label>
-        <button type="submit" class="solid" data-i18n="addBtn">যোগ করুন</button>
-      </form>
-      <button type="button" class="ghost danger wide" id="delCustom" hidden data-i18n="delCustom">এই জিকির মুছুন</button>
-    </section>
-
-    <section class="panel plain">
-      <button type="button" class="ghost danger wide" id="resetAll" data-i18n="resetAll">সব জিকির রিসেট করুন</button>
-      <p class="small" data-i18n="saveNote">আপনার সংখ্যা এই ব্রাউজারেই সেভ থাকে। রিসেট না করা পর্যন্ত বা ব্রাউজারের ডেটা মুছে না ফেলা পর্যন্ত থেকে যাবে। সার্ভারে কিছুই পাঠানো বা সেভ হয় না।</p>
-    </section>
-  </main>
+      <section class="panel plain">
+        <button type="button" class="ghost danger wide" id="resetAll" data-i18n="resetAll">সব জিকির রিসেট করুন</button>
+        <p class="small" data-i18n="saveNote"></p>
+      </section>
+    </aside>
+  </div>
 
   <footer class="foot">
     <p class="small" data-i18n="footNote">মাইক দিয়ে শোনার জন্য Chrome বা Edge (Android/কম্পিউটার) সবচেয়ে ভালো, আর ইন্টারনেট লাগে। শোনা ঠিকমতো না হলে পর্দায় ট্যাপ করেও গুনতে পারেন।</p>
   </footer>
 </div>
 
+<script src="js/adhan.umd.min.js"></script>
+<script src="js/prayer.js"></script>
 <script src="js/matcher.js"></script>
 <script src="js/app.js"></script>
 </body>
