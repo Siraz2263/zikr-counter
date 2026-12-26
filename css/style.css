@@ -369,3 +369,4 @@ body.dr-open{overflow:hidden}
   .controls{margin-top:18px}
 }
 @media (prefers-reduced-motion:reduce){.col-side{transition:none}}
+@media (max-width:879px){.stage{padding-top:46px}.ar{margin-top:2px}}
